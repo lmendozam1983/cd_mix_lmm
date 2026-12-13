@@ -6,14 +6,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = os.environ.get('SECRET_KEY', 'clave-secreta-desarrollo-cambiar-en-produccion')
 
-# En Render definiremos DJANGO_DEBUG=False; en local seguirá siendo True
+# En producción definiremos DJANGO_DEBUG=False; en local seguirá siendo True
 DEBUG = os.environ.get('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['*']
+ALLOWED_HOSTS = ['*', '.vercel.app']
 
-# Permite enviar formularios POST (como grabar un CD) desde dominios de Render
+# Permite enviar formularios POST desde dominios de Render y Vercel
 CSRF_TRUSTED_ORIGINS = [
     'https://*.onrender.com',
+    'https://*.vercel.app',
 ]
 
 # Aplicaciones instaladas
@@ -58,7 +59,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-# Base de datos: usa PostgreSQL en Render (vía DATABASE_URL) y SQLite en tu PC
+# Base de datos: usa PostgreSQL en producción (vía DATABASE_URL) y SQLite en tu PC
 DATABASES = {
     'default': dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
@@ -72,7 +73,6 @@ USE_I18N = True
 USE_TZ = True
 
 # Archivos Estáticos
-# Archivos Estáticos
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
@@ -81,4 +81,4 @@ if (BASE_DIR / 'static').exists():
     STATICFILES_DIRS = [BASE_DIR / 'static']
 
 if not DEBUG:
-    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+    STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
